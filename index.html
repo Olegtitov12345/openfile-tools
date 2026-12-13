@@ -4,16 +4,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OpenFile Tools</title>
-<meta name="description" content="Free open-source privacy-first file and text tools.">
+<title>OpenFile Tools — Free Online Tools</title>
+<meta name="description" content="Free open-source image, PDF, QR code, text and password tools.">
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{
---bg:#0b1120;
---card:#151e30;
+--bg:#090e1a;
+--card:#131c2d;
 --text:#f1f5f9;
 --muted:#94a3b8;
---border:#334155;
+--border:#2b384d;
 --accent:#2563eb;
 }
 body.light{
@@ -25,9 +27,9 @@ body.light{
 }
 body{
 margin:0;
-font-family:system-ui,sans-serif;
 background:var(--bg);
 color:var(--text);
+font-family:system-ui,-apple-system,sans-serif;
 }
 header{
 display:flex;
@@ -38,26 +40,27 @@ gap:12px;
 padding:20px 5%;
 border-bottom:1px solid var(--border);
 }
-.logo{font-size:23px;font-weight:800}
+.logo{font-size:24px;font-weight:800}
 .logo span{color:#60a5fa}
-button,a.download{
+button{
 border:0;
-border-radius:10px;
-padding:12px 18px;
+border-radius:12px;
 background:var(--accent);
 color:white;
+padding:12px 18px;
 font-size:15px;
 cursor:pointer;
-text-decoration:none;
+margin:3px 0;
 }
-button:disabled{opacity:.5;cursor:default}
+button:disabled{opacity:.5}
 .hero{
 text-align:center;
 padding:65px 20px 35px;
 }
 h1{
-font-size:clamp(32px,6vw,58px);
-margin:0 0 15px;
+font-size:clamp(34px,6vw,65px);
+letter-spacing:-2px;
+margin:20px 0;
 }
 p{color:var(--muted);line-height:1.6}
 .badge{
@@ -65,63 +68,77 @@ display:inline-block;
 color:#34d399;
 border:1px solid #34d399;
 border-radius:30px;
-padding:7px 15px;
+padding:8px 18px;
 font-size:13px;
 }
 .grid{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
 gap:22px;
-max-width:1100px;
+max-width:1250px;
 margin:auto;
 padding:25px;
 }
 .card{
 background:var(--card);
 border:1px solid var(--border);
-border-radius:20px;
-padding:25px;
+border-radius:22px;
+padding:24px;
 }
-.card h2{margin-top:0}
-input,select,textarea{
-width:100%;
-margin:8px 0 15px;
+.card h2{margin:12px 0}
+.symbol{
+font-size:30px;
+background:var(--bg);
+display:inline-block;
 padding:12px;
-border:1px solid var(--border);
-border-radius:10px;
+border-radius:14px;
+}
+input,textarea,select{
+width:100%;
 background:var(--bg);
 color:var(--text);
+border:1px solid var(--border);
+border-radius:10px;
+padding:12px;
 font-size:16px;
+margin:8px 0 15px;
 }
-textarea{min-height:180px;resize:vertical}
-.stats{
-display:flex;
-gap:15px;
-flex-wrap:wrap;
-margin:15px 0;
-}
+textarea{min-height:130px;resize:vertical}
+label{font-size:14px}
+.stats{display:flex;gap:8px}
 .stat{
 flex:1;
-background:var(--bg);
-padding:15px;
-border-radius:12px;
 text-align:center;
+padding:12px 5px;
+border-radius:12px;
+background:var(--bg);
 }
-.stat strong{display:block;font-size:26px}
+.stat strong{display:block;font-size:24px}
+.stat span{font-size:12px}
 footer{
 text-align:center;
-padding:35px 20px;
+padding:40px 20px;
 color:var(--muted);
 }
-footer a{color:#60a5fa}
-#preview{
-display:none;
-max-width:100%;
-max-height:250px;
-margin:15px auto;
-border-radius:12px;
+a{color:#60a5fa}
+.status{
+font-size:14px;
+overflow-wrap:anywhere;
 }
-#status{overflow-wrap:anywhere}
+#preview,#qrCanvas{
+max-width:100%;
+height:auto;
+border-radius:10px;
+margin:15px auto;
+display:none;
+}
+#preview{max-height:250px}
+.notice{
+max-width:850px;
+text-align:center;
+margin:25px auto;
+padding:20px;
+}
 </style>
 </head>
 <body>
@@ -136,38 +153,69 @@ border-radius:12px;
 <section class="hero">
 <div class="badge" data-en="Free & Open Source" data-ru="Бесплатно и открытый код">Free & Open Source</div>
 <h1 data-en="Your files. Your privacy." data-ru="Твои файлы. Твоя приватность.">Your files. Your privacy.</h1>
-<p data-en="Simple everyday tools. No registration. Files stay on your device." data-ru="Полезные инструменты без регистрации. Файлы остаются на вашем устройстве.">Simple everyday tools. No registration. Files stay on your device.</p>
+<p data-en="Useful tools for everyday life. No registration required." data-ru="Полезные инструменты на каждый день. Без регистрации.">Useful tools for everyday life. No registration required.</p>
 </section>
 
 <main class="grid">
+
 <section class="card">
+<div class="symbol">🖼️</div>
 <h2 data-en="Image converter" data-ru="Конвертер изображений">Image converter</h2>
-<p data-en="Convert and compress images locally." data-ru="Конвертация и сжатие изображений в браузере.">Convert and compress images locally.</p>
-
-<input type="file" id="file" accept="image/*" aria-label="Select image">
-
-<label for="format" data-en="Output format" data-ru="Формат файла">Output format</label>
+<p data-en="Convert, resize and compress images. Re-encoding removes most original metadata." data-ru="Конвертация, изменение размеров и сжатие. Перекодирование удаляет большинство исходных метаданных.">Convert, resize and compress images. Re-encoding removes most original metadata.</p>
+<input type="file" id="imageFile" accept="image/*">
+<label data-en="Output format" data-ru="Формат файла">Output format</label>
 <select id="format">
 <option value="image/jpeg">JPEG</option>
 <option value="image/png">PNG</option>
 <option value="image/webp">WebP</option>
 </select>
-
-<label for="quality" data-en="Image quality (JPEG / WebP)" data-ru="Качество (JPEG / WebP)">Image quality (JPEG / WebP)</label>
-<input type="range" id="quality" min="10" max="100" value="80">
+<label data-en="Maximum width (0 = original)" data-ru="Максимальная ширина (0 = исходная)">Maximum width (0 = original)</label>
+<input id="width" type="number" min="0" max="8000" value="0">
+<label data-en="Quality (JPEG / WebP)" data-ru="Качество (JPEG / WebP)">Quality (JPEG / WebP)</label>
+<input id="quality" type="range" min="10" max="100" value="80">
 <p id="qualityValue">80%</p>
-
-<button id="convert" data-en="Convert & download" data-ru="Конвертировать и сохранить">Convert & download</button>
+<button id="convert" data-en="Convert & download" data-ru="Конвертировать и скачать">Convert & download</button>
 <img id="preview" alt="Converted image">
-<p id="status" role="status"></p>
+<p class="status" id="imageStatus"></p>
 </section>
 
 <section class="card">
+<div class="symbol">📄</div>
+<h2 data-en="Merge PDF" data-ru="Объединение PDF">Merge PDF</h2>
+<p data-en="Combine PDF files into one document in selection order." data-ru="Объединяйте PDF в один документ в порядке выбора файлов.">Combine PDF files into one document in selection order.</p>
+<input type="file" id="pdfFiles" accept=".pdf,application/pdf" multiple>
+<button id="merge" data-en="Merge & download" data-ru="Объединить и скачать">Merge & download</button>
+<p class="status" id="mergeStatus"></p>
+</section>
+
+<section class="card">
+<div class="symbol">✂️</div>
+<h2 data-en="Extract PDF pages" data-ru="Извлечение страниц PDF">Extract PDF pages</h2>
+<p data-en="Save a selected range of pages as a new PDF." data-ru="Сохраните выбранный диапазон страниц в новый PDF.">Save a selected range of pages as a new PDF.</p>
+<input type="file" id="splitFile" accept=".pdf,application/pdf">
+<label data-en="First page" data-ru="Первая страница">First page</label>
+<input id="firstPage" type="number" min="1" value="1">
+<label data-en="Last page" data-ru="Последняя страница">Last page</label>
+<input id="lastPage" type="number" min="1" value="1">
+<button id="split" data-en="Extract & download" data-ru="Извлечь и скачать">Extract & download</button>
+<p class="status" id="splitStatus"></p>
+</section>
+
+<section class="card">
+<div class="symbol">▦</div>
+<h2 data-en="QR code generator" data-ru="Генератор QR-кодов">QR code generator</h2>
+<p data-en="Create a QR code from text or a link." data-ru="Создавайте QR-коды из текста или ссылки.">Create a QR code from text or a link.</p>
+<textarea id="qrText" placeholder="https://example.com"></textarea>
+<button id="makeQR" data-en="Generate QR" data-ru="Создать QR">Generate QR</button>
+<button id="saveQR" disabled data-en="Download PNG" data-ru="Скачать PNG">Download PNG</button>
+<canvas id="qrCanvas"></canvas>
+<p class="status" id="qrStatus"></p>
+</section>
+
+<section class="card">
+<div class="symbol">📝</div>
 <h2 data-en="Text tools" data-ru="Работа с текстом">Text tools</h2>
-<p data-en="Count words and characters instantly." data-ru="Мгновенный подсчёт слов и символов.">Count words and characters instantly.</p>
-
-<textarea id="text" placeholder="Enter your text..." aria-label="Text"></textarea>
-
+<textarea id="text" placeholder="Enter your text..."></textarea>
 <div class="stats">
 <div class="stat">
 <strong id="words">0</strong>
@@ -182,146 +230,277 @@ border-radius:12px;
 <span data-en="Lines" data-ru="Строк">Lines</span>
 </div>
 </div>
-
-<button id="clear" data-en="Clear text" data-ru="Очистить текст">Clear text</button>
+<br>
 <button id="upper">ABC</button>
 <button id="lower">abc</button>
+<button id="clear" data-en="Clear" data-ru="Очистить">Clear</button>
+<button id="copyText" data-en="Copy" data-ru="Копировать">Copy</button>
+<p class="status" id="textStatus"></p>
 </section>
 
 <section class="card">
-<h2 data-en="Privacy first" data-ru="Конфиденциальность">Privacy first</h2>
-<p data-en="All file processing happens directly in your browser. We do not upload your files to a server." data-ru="Все файлы обрабатываются непосредственно в браузере. Мы не загружаем ваши файлы на сервер.">All file processing happens directly in your browser. We do not upload your files to a server.</p>
-<p data-en="Open-source software under the MIT License." data-ru="Открытое программное обеспечение под лицензией MIT.">Open-source software under the MIT License.</p>
+<div class="symbol">🔐</div>
+<h2 data-en="Password generator" data-ru="Генератор паролей">Password generator</h2>
+<p data-en="Generate random passwords using browser cryptography." data-ru="Создавайте случайные пароли с помощью криптографии браузера.">Generate random passwords using browser cryptography.</p>
+<label data-en="Password length" data-ru="Длина пароля">Password length</label>
+<input type="number" id="passwordLength" min="8" max="128" value="20">
+<input id="password" readonly aria-label="Generated password">
+<button id="generate" data-en="Generate" data-ru="Создать">Generate</button>
+<button id="copyPassword" data-en="Copy" data-ru="Копировать">Copy</button>
+<p class="status" id="passwordStatus"></p>
 </section>
+
 </main>
 
+<section class="notice">
+<h2 data-en="Privacy first" data-ru="Конфиденциальность">Privacy first</h2>
+<p data-en="Files are processed in your browser. PDF and QR tools use third-party libraries loaded from a CDN. No account is required." data-ru="Файлы обрабатываются в браузере. Инструменты PDF и QR используют сторонние библиотеки, загружаемые через CDN. Регистрация не требуется.">Files are processed in your browser. PDF and QR tools use third-party libraries loaded from a CDN. No account is required.</p>
+</section>
+
 <footer>
-<p>OpenFile Tools · v0.1.0</p>
+<p>OpenFile Tools · v0.2.0</p>
 <a href="https://github.com/Olegtitov12345/openfile-tools">GitHub · Source code</a>
 <p>MIT License</p>
+<p>Libraries: pdf-lib · qrcode</p>
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
-let language = 'en';
-let previewURL = null;
+const $=id=>document.getElementById(id);
+let language='en';
+let previewURL=null;
+
+function getSetting(key){
+try{return localStorage.getItem(key)}catch{return null}
+}
+function saveSetting(key,value){
+try{localStorage.setItem(key,value)}catch{}
+}
+language=getSetting('language')==='ru'?'ru':'en';
 
 function tr(en,ru){
-return language === 'ru' ? ru : en;
+return language==='ru'?ru:en;
 }
-
-$('lang').onclick = () => {
-language = language === 'en' ? 'ru' : 'en';
-document.documentElement.lang = language;
-document.querySelectorAll('[data-en]').forEach(el => {
-el.textContent = el.dataset[language];
+function applyLanguage(){
+document.documentElement.lang=language;
+document.querySelectorAll('[data-en]').forEach(el=>{
+el.textContent=el.dataset[language];
 });
-$('lang').textContent = language === 'en' ? 'RU' : 'EN';
-$('text').placeholder = tr('Enter your text...','Введите текст...');
+$('lang').textContent=language==='en'?'RU':'EN';
+$('text').placeholder=tr('Enter your text...','Введите текст...');
+}
+applyLanguage();
+
+$('lang').onclick=()=>{
+language=language==='en'?'ru':'en';
+saveSetting('language',language);
+applyLanguage();
 };
 
-$('theme').onclick = () => {
+document.body.classList.toggle('light',getSetting('theme')==='light');
+
+$('theme').onclick=()=>{
 document.body.classList.toggle('light');
+saveSetting('theme',document.body.classList.contains('light')?'light':'dark');
 };
 
-$('quality').oninput = () => {
-$('qualityValue').textContent = $('quality').value + '%';
-};
-
-function count(){
-const text = $('text').value;
-$('words').textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
-$('chars').textContent = Array.from(text).length;
-$('lines').textContent = text ? text.split(/\r\n|\r|\n/).length : 0;
-}
-
-$('text').oninput = count;
-$('clear').onclick = () => {
-$('text').value = '';
-count();
-};
-$('upper').onclick = () => {
-$('text').value = $('text').value.toUpperCase();
-count();
-};
-$('lower').onclick = () => {
-$('text').value = $('text').value.toLowerCase();
-count();
-};
-
-$('convert').onclick = async () => {
-const file = $('file').files[0];
-if(!file){
-$('status').textContent = tr('Select an image first.','Сначала выберите изображение.');
-return;
-}
-
-$('convert').disabled = true;
-$('status').textContent = tr('Processing...','Обработка...');
-const url = URL.createObjectURL(file);
-
-try{
-const img = new Image();
-await new Promise((resolve,reject)=>{
-img.onload = resolve;
-img.onerror = reject;
-img.src = url;
-});
-
-if(img.naturalWidth * img.naturalHeight > 24000000){
-throw new Error('Image too large');
-}
-
-const canvas = document.createElement('canvas');
-canvas.width = img.naturalWidth;
-canvas.height = img.naturalHeight;
-const ctx = canvas.getContext('2d');
-const format = $('format').value;
-
-if(format === 'image/jpeg'){
-ctx.fillStyle = '#ffffff';
-ctx.fillRect(0,0,canvas.width,canvas.height);
-}
-
-ctx.drawImage(img,0,0);
-
-const blob = await new Promise(resolve => {
-canvas.toBlob(resolve,format,Number($('quality').value)/100);
-});
-
-if(!blob || blob.type !== format){
-throw new Error('Unsupported output format');
-}
-
-if(previewURL) URL.revokeObjectURL(previewURL);
-previewURL = URL.createObjectURL(blob);
-
-$('preview').src = previewURL;
-$('preview').style.display = 'block';
-
-const a = document.createElement('a');
-a.href = previewURL;
-const ext = format === 'image/jpeg' ? 'jpg' : format.split('/')[1];
-a.download = file.name.replace(/\.[^.]+$/,'') + '-converted.' + ext;
+function download(blob,name){
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download=name;
 document.body.appendChild(a);
 a.click();
 a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 
-$('status').textContent =
-tr('Original: ','Исходный размер: ') +
-(file.size/1024).toFixed(1) + ' KB → ' +
-(blob.size/1024).toFixed(1) + ' KB';
+$('quality').oninput=()=>{
+$('qualityValue').textContent=$('quality').value+'%';
+};
 
-}catch(error){
-$('status').textContent = tr(
-'Unable to convert. Try a smaller image or another format.',
-'Не удалось конвертировать. Попробуйте другое изображение или формат.'
-);
+$('convert').onclick=async()=>{
+const file=$('imageFile').files[0];
+if(!file){
+$('imageStatus').textContent=tr('Select an image.','Выберите изображение.');
+return;
+}
+$('convert').disabled=true;
+const url=URL.createObjectURL(file);
+try{
+const img=new Image();
+await new Promise((resolve,reject)=>{
+img.onload=resolve;
+img.onerror=reject;
+img.src=url;
+});
+if(img.naturalWidth*img.naturalHeight>24000000)throw Error();
+const maxWidth=Number($('width').value);
+if(!Number.isInteger(maxWidth)||maxWidth<0||maxWidth>8000)throw Error();
+const scale=maxWidth>0?Math.min(1,maxWidth/img.naturalWidth):1;
+const canvas=document.createElement('canvas');
+canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+const ctx=canvas.getContext('2d');
+const format=$('format').value;
+if(format==='image/jpeg'){
+ctx.fillStyle='#fff';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+ctx.drawImage(img,0,0,canvas.width,canvas.height);
+const blob=await new Promise(resolve=>canvas.toBlob(resolve,format,Number($('quality').value)/100));
+if(!blob||blob.type!==format)throw Error();
+if(previewURL)URL.revokeObjectURL(previewURL);
+previewURL=URL.createObjectURL(blob);
+$('preview').src=previewURL;
+$('preview').style.display='block';
+const ext=format==='image/jpeg'?'jpg':format.split('/')[1];
+download(blob,'converted.'+ext);
+$('imageStatus').textContent=
+(file.size/1024).toFixed(1)+' KB → '+(blob.size/1024).toFixed(1)+' KB';
+}catch{
+$('imageStatus').textContent=tr('Conversion failed. Try another image or format.','Ошибка. Попробуйте другое изображение или формат.');
 }finally{
 URL.revokeObjectURL(url);
-$('convert').disabled = false;
+$('convert').disabled=false;
 }
 };
+
+$('merge').onclick=async()=>{
+const files=Array.from($('pdfFiles').files);
+if(files.length<2){
+$('mergeStatus').textContent=tr('Select at least two PDFs.','Выберите минимум два PDF.');
+return;
+}
+$('merge').disabled=true;
+$('mergeStatus').textContent=tr('Processing...','Обработка...');
+try{
+if(!window.PDFLib)throw Error();
+if(files.reduce((sum,f)=>sum+f.size,0)>50000000)throw Error();
+const result=await PDFLib.PDFDocument.create();
+for(const file of files){
+const source=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+const pages=await result.copyPages(source,source.getPageIndices());
+pages.forEach(page=>result.addPage(page));
+}
+const bytes=await result.save();
+download(new Blob([bytes],{type:'application/pdf'}),'merged.pdf');
+$('mergeStatus').textContent=tr('PDF created.','PDF создан.');
+}catch{
+$('mergeStatus').textContent=tr('Unable to merge. Check files, connection and size.','Ошибка объединения. Проверьте файлы, интернет и размер.');
+}finally{
+$('merge').disabled=false;
+}
+};
+
+$('split').onclick=async()=>{
+const file=$('splitFile').files[0];
+if(!file){
+$('splitStatus').textContent=tr('Select a PDF.','Выберите PDF.');
+return;
+}
+$('split').disabled=true;
+try{
+if(!window.PDFLib||file.size>50000000)throw Error();
+const source=await PDFLib.PDFDocument.load(await file.arrayBuffer());
+const first=Number($('firstPage').value);
+const last=Number($('lastPage').value);
+if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>source.getPageCount()){
+$('splitStatus').textContent=tr('Invalid page range. Total pages: ','Неверный диапазон. Всего страниц: ')+source.getPageCount();
+return;
+}
+const result=await PDFLib.PDFDocument.create();
+const indices=Array.from({length:last-first+1},(_,i)=>first-1+i);
+const pages=await result.copyPages(source,indices);
+pages.forEach(page=>result.addPage(page));
+const bytes=await result.save();
+download(new Blob([bytes],{type:'application/pdf'}),'extracted.pdf');
+$('splitStatus').textContent=tr('Pages extracted.','Страницы извлечены.');
+}catch{
+$('splitStatus').textContent=tr('Unable to process PDF.','Не удалось обработать PDF.');
+}finally{
+$('split').disabled=false;
+}
+};
+
+$('qrText').oninput=()=>{
+$('saveQR').disabled=true;
+$('qrCanvas').style.display='none';
+};
+
+$('makeQR').onclick=async()=>{
+const text=$('qrText').value.trim();
+$('saveQR').disabled=true;
+$('qrCanvas').style.display='none';
+try{
+if(!text||!window.QRCode)throw Error();
+await QRCode.toCanvas($('qrCanvas'),text,{
+width:320,
+margin:4,
+errorCorrectionLevel:'M'
+});
+$('qrCanvas').style.display='block';
+$('saveQR').disabled=false;
+$('qrStatus').textContent=tr('QR code ready.','QR-код готов.');
+}catch{
+$('qrStatus').textContent=tr('Enter valid text and check your connection.','Введите текст и проверьте интернет.');
+}
+};
+
+$('saveQR').onclick=()=>{
+$('qrCanvas').toBlob(blob=>{
+if(blob)download(blob,'qrcode.png');
+},'image/png');
+};
+
+function count(){
+const text=$('text').value;
+$('words').textContent=text.trim()?text.trim().split(/\s+/).length:0;
+$('chars').textContent=Array.from(text).length;
+$('lines').textContent=text?text.split(/\r\n|\r|\n/).length:0;
+}
+$('text').oninput=count;
+$('clear').onclick=()=>{
+$('text').value='';
+count();
+};
+$('upper').onclick=()=>{
+$('text').value=$('text').value.toUpperCase();
+count();
+};
+$('lower').onclick=()=>{
+$('text').value=$('text').value.toLowerCase();
+count();
+};
+
+async function copy(value,status){
+try{
+await navigator.clipboard.writeText(value);
+$(status).textContent=tr('Copied.','Скопировано.');
+}catch{
+$(status).textContent=tr('Select and copy manually.','Выделите и скопируйте вручную.');
+}
+}
+$('copyText').onclick=()=>copy($('text').value,'textStatus');
+
+function generatePassword(){
+const length=Math.max(8,Math.min(128,Math.floor(Number($('passwordLength').value)||20)));
+$('passwordLength').value=length;
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*_-+=';
+const limit=256-256%alphabet.length;
+let password='';
+while(password.length<length){
+const bytes=crypto.getRandomValues(new Uint8Array(128));
+for(const byte of bytes){
+if(byte<limit)password+=alphabet[byte%alphabet.length];
+if(password.length===length)break;
+}
+}
+$('password').value=password;
+$('passwordStatus').textContent='';
+}
+$('generate').onclick=generatePassword;
+$('copyPassword').onclick=()=>copy($('password').value,'passwordStatus');
+generatePassword();
 </script>
 </body>
 </html>
