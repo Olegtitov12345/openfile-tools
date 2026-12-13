@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenFile Tools</title>
+<meta name="description" content="Free open-source privacy-first file and text tools.">
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#0b1120;
+--card:#151e30;
+--text:#f1f5f9;
+--muted:#94a3b8;
+--border:#334155;
+--accent:#2563eb;
+}
+body.light{
+--bg:#f1f5f9;
+--card:#ffffff;
+--text:#172033;
+--muted:#64748b;
+--border:#cbd5e1;
+}
+body{
+margin:0;
+font-family:system-ui,sans-serif;
+background:var(--bg);
+color:var(--text);
+}
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:12px;
+padding:20px 5%;
+border-bottom:1px solid var(--border);
+}
+.logo{font-size:23px;font-weight:800}
+.logo span{color:#60a5fa}
+button,a.download{
+border:0;
+border-radius:10px;
+padding:12px 18px;
+background:var(--accent);
+color:white;
+font-size:15px;
+cursor:pointer;
+text-decoration:none;
+}
+button:disabled{opacity:.5;cursor:default}
+.hero{
+text-align:center;
+padding:65px 20px 35px;
+}
+h1{
+font-size:clamp(32px,6vw,58px);
+margin:0 0 15px;
+}
+p{color:var(--muted);line-height:1.6}
+.badge{
+display:inline-block;
+color:#34d399;
+border:1px solid #34d399;
+border-radius:30px;
+padding:7px 15px;
+font-size:13px;
+}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+gap:22px;
+max-width:1100px;
+margin:auto;
+padding:25px;
+}
+.card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:20px;
+padding:25px;
+}
+.card h2{margin-top:0}
+input,select,textarea{
+width:100%;
+margin:8px 0 15px;
+padding:12px;
+border:1px solid var(--border);
+border-radius:10px;
+background:var(--bg);
+color:var(--text);
+font-size:16px;
+}
+textarea{min-height:180px;resize:vertical}
+.stats{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+margin:15px 0;
+}
+.stat{
+flex:1;
+background:var(--bg);
+padding:15px;
+border-radius:12px;
+text-align:center;
+}
+.stat strong{display:block;font-size:26px}
+footer{
+text-align:center;
+padding:35px 20px;
+color:var(--muted);
+}
+footer a{color:#60a5fa}
+#preview{
+display:none;
+max-width:100%;
+max-height:250px;
+margin:15px auto;
+border-radius:12px;
+}
+#status{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">OpenFile<span> Tools</span></div>
+<div>
+<button id="lang">RU</button>
+<button id="theme" aria-label="Change theme">☀ / ☾</button>
+</div>
+</header>
+
+<section class="hero">
+<div class="badge" data-en="Free & Open Source" data-ru="Бесплатно и открытый код">Free & Open Source</div>
+<h1 data-en="Your files. Your privacy." data-ru="Твои файлы. Твоя приватность.">Your files. Your privacy.</h1>
+<p data-en="Simple everyday tools. No registration. Files stay on your device." data-ru="Полезные инструменты без регистрации. Файлы остаются на вашем устройстве.">Simple everyday tools. No registration. Files stay on your device.</p>
+</section>
+
+<main class="grid">
+<section class="card">
+<h2 data-en="Image converter" data-ru="Конвертер изображений">Image converter</h2>
+<p data-en="Convert and compress images locally." data-ru="Конвертация и сжатие изображений в браузере.">Convert and compress images locally.</p>
+
+<input type="file" id="file" accept="image/*" aria-label="Select image">
+
+<label for="format" data-en="Output format" data-ru="Формат файла">Output format</label>
+<select id="format">
+<option value="image/jpeg">JPEG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+
+<label for="quality" data-en="Image quality (JPEG / WebP)" data-ru="Качество (JPEG / WebP)">Image quality (JPEG / WebP)</label>
+<input type="range" id="quality" min="10" max="100" value="80">
+<p id="qualityValue">80%</p>
+
+<button id="convert" data-en="Convert & download" data-ru="Конвертировать и сохранить">Convert & download</button>
+<img id="preview" alt="Converted image">
+<p id="status" role="status"></p>
+</section>
+
+<section class="card">
+<h2 data-en="Text tools" data-ru="Работа с текстом">Text tools</h2>
+<p data-en="Count words and characters instantly." data-ru="Мгновенный подсчёт слов и символов.">Count words and characters instantly.</p>
+
+<textarea id="text" placeholder="Enter your text..." aria-label="Text"></textarea>
+
+<div class="stats">
+<div class="stat">
+<strong id="words">0</strong>
+<span data-en="Words" data-ru="Слов">Words</span>
+</div>
+<div class="stat">
+<strong id="chars">0</strong>
+<span data-en="Characters" data-ru="Символов">Characters</span>
+</div>
+<div class="stat">
+<strong id="lines">0</strong>
+<span data-en="Lines" data-ru="Строк">Lines</span>
+</div>
+</div>
+
+<button id="clear" data-en="Clear text" data-ru="Очистить текст">Clear text</button>
+<button id="upper">ABC</button>
+<button id="lower">abc</button>
+</section>
+
+<section class="card">
+<h2 data-en="Privacy first" data-ru="Конфиденциальность">Privacy first</h2>
+<p data-en="All file processing happens directly in your browser. We do not upload your files to a server." data-ru="Все файлы обрабатываются непосредственно в браузере. Мы не загружаем ваши файлы на сервер.">All file processing happens directly in your browser. We do not upload your files to a server.</p>
+<p data-en="Open-source software under the MIT License." data-ru="Открытое программное обеспечение под лицензией MIT.">Open-source software under the MIT License.</p>
+</section>
+</main>
+
+<footer>
+<p>OpenFile Tools · v0.1.0</p>
+<a href="https://github.com/Olegtitov12345/openfile-tools">GitHub · Source code</a>
+<p>MIT License</p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+let language = 'en';
+let previewURL = null;
+
+function tr(en,ru){
+return language === 'ru' ? ru : en;
+}
+
+$('lang').onclick = () => {
+language = language === 'en' ? 'ru' : 'en';
+document.documentElement.lang = language;
+document.querySelectorAll('[data-en]').forEach(el => {
+el.textContent = el.dataset[language];
+});
+$('lang').textContent = language === 'en' ? 'RU' : 'EN';
+$('text').placeholder = tr('Enter your text...','Введите текст...');
+};
+
+$('theme').onclick = () => {
+document.body.classList.toggle('light');
+};
+
+$('quality').oninput = () => {
+$('qualityValue').textContent = $('quality').value + '%';
+};
+
+function count(){
+const text = $('text').value;
+$('words').textContent = text.trim() ? text.trim().split(/\s+/).length : 0;
+$('chars').textContent = Array.from(text).length;
+$('lines').textContent = text ? text.split(/\r\n|\r|\n/).length : 0;
+}
+
+$('text').oninput = count;
+$('clear').onclick = () => {
+$('text').value = '';
+count();
+};
+$('upper').onclick = () => {
+$('text').value = $('text').value.toUpperCase();
+count();
+};
+$('lower').onclick = () => {
+$('text').value = $('text').value.toLowerCase();
+count();
+};
+
+$('convert').onclick = async () => {
+const file = $('file').files[0];
+if(!file){
+$('status').textContent = tr('Select an image first.','Сначала выберите изображение.');
+return;
+}
+
+$('convert').disabled = true;
+$('status').textContent = tr('Processing...','Обработка...');
+const url = URL.createObjectURL(file);
+
+try{
+const img = new Image();
+await new Promise((resolve,reject)=>{
+img.onload = resolve;
+img.onerror = reject;
+img.src = url;
+});
+
+if(img.naturalWidth * img.naturalHeight > 24000000){
+throw new Error('Image too large');
+}
+
+const canvas = document.createElement('canvas');
+canvas.width = img.naturalWidth;
+canvas.height = img.naturalHeight;
+const ctx = canvas.getContext('2d');
+const format = $('format').value;
+
+if(format === 'image/jpeg'){
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+ctx.drawImage(img,0,0);
+
+const blob = await new Promise(resolve => {
+canvas.toBlob(resolve,format,Number($('quality').value)/100);
+});
+
+if(!blob || blob.type !== format){
+throw new Error('Unsupported output format');
+}
+
+if(previewURL) URL.revokeObjectURL(previewURL);
+previewURL = URL.createObjectURL(blob);
+
+$('preview').src = previewURL;
+$('preview').style.display = 'block';
+
+const a = document.createElement('a');
+a.href = previewURL;
+const ext = format === 'image/jpeg' ? 'jpg' : format.split('/')[1];
+a.download = file.name.replace(/\.[^.]+$/,'') + '-converted.' + ext;
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+$('status').textContent =
+tr('Original: ','Исходный размер: ') +
+(file.size/1024).toFixed(1) + ' KB → ' +
+(blob.size/1024).toFixed(1) + ' KB';
+
+}catch(error){
+$('status').textContent = tr(
+'Unable to convert. Try a smaller image or another format.',
+'Не удалось конвертировать. Попробуйте другое изображение или формат.'
+);
+}finally{
+URL.revokeObjectURL(url);
+$('convert').disabled = false;
+}
+};
+</script>
+</body>
+</html>
